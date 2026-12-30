@@ -1,6 +1,7 @@
 import json
 import sys
 import os
+from shlex import quote
 from fabric import Connection
 from configHandler import ConfigHandler
 
@@ -42,7 +43,8 @@ def deploy():
                 print("No directories to deploy - skipping directory deployment")
 
 
-            connection.run(f"rm -r {cfg_handler.destination_directory}/log")
+            log_dir = quote(f"{cfg_handler.destination_directory}/log")
+            connection.run(f"if [ -d {log_dir} ]; then rm -r -- {log_dir}; fi")
             connection.run(f"sudo systemctl restart {cfg_handler.service_to_restart}")
             connection.run(f"sudo reboot")
             connection.close()
